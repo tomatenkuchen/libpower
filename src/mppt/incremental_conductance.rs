@@ -86,45 +86,54 @@ enum VMPPAction {
 ///
 /// ```rust
 /// use libpower::mppt::incremental_conductance::MPPT;
+/// use uom::si::electric_current::ampere;
+/// use uom::si::electric_potential::volt;
+/// use uom::si::f32::{ElectricCurrent, ElectricPotential};
+/// use uom::fmt::DisplayStyle::Abbreviation;
 ///
 /// // Create and configure MPPT controller
 /// let mut mppt = MPPT::new();
-/// mppt.set_step_size(0.1);        // 0.1V voltage steps
-/// mppt.set_mppt_v_out_max(30.0);  // 30V maximum output
-/// mppt.set_mppt_v_out_min(12.0);  // 12V minimum output
+/// mppt.set_step_size(ElectricPotential::new::<volt>(0.1));        // 0.1V voltage steps
+/// mppt.set_mppt_v_out_max(ElectricPotential::new::<volt>(30.0));  // 30V maximum output
+/// mppt.set_mppt_v_out_min(ElectricPotential::new::<volt>(12.0));  // 12V minimum output
 ///
 /// // MPPT control loop (called periodically, e.g., every 100ms)
-/// let pv_current = 5.2;   // Measured PV current in Amperes
-/// let pv_voltage = 18.5;  // Measured PV voltage in Volts
+/// let pv_current = ElectricCurrent::new::<ampere>(5.2);   // Measured PV current in Amperes
+/// let pv_voltage = ElectricPotential::new::<volt>(18.5);  // Measured PV voltage in Volts
 /// mppt.calculate(pv_current, pv_voltage);
 ///
 /// let voltage_reference = mppt.get_mppt_v_out();
-/// println!("Set converter reference to: {:.2}V", voltage_reference);
+/// println!("Set converter reference to: {}", voltage_reference.into_format_args(volt, Abbreviation));
 /// ```
 ///
 /// ## Compared to P&O Algorithm
 ///
 /// ```rust
 /// use libpower::mppt::incremental_conductance::MPPT;
+/// use uom::si::electric_current::ampere;
+/// use uom::si::electric_potential::volt;
+/// use uom::si::f32::{ElectricCurrent, ElectricPotential};
+/// use uom::fmt::DisplayStyle::Abbreviation;
 ///
 /// let mut mppt = MPPT::new();
-/// mppt.set_step_size(0.05);       // Smaller steps for precision
-/// mppt.set_mppt_v_out_max(25.0);  
-/// mppt.set_mppt_v_out_min(15.0);  
+/// // Smaller steps for precision
+/// mppt.set_step_size(ElectricPotential::new::<volt>(0.05));       
+/// mppt.set_mppt_v_out_max(ElectricPotential::new::<volt>(25.0));  
+/// mppt.set_mppt_v_out_min(ElectricPotential::new::<volt>(15.0));  
 ///
 /// // IC algorithm can detect when MPP is reached and stop oscillating
 /// let measurements = [
-/// // (current, voltage) - simulating approach to MPP
-///     (4.8, 17.0),  // Left of MPP: dI/dV > -I/V → INCREMENT
-///     (5.0, 17.5),  // Closer to MPP: continue INCREMENT  
-///     (5.1, 17.8),  // At or near MPP: dI/dV ≈ -I/V → minimal change
-///     (5.0, 17.9),  // Past MPP: dI/dV < -I/V → DECREMENT
+///     // (current, voltage) - simulating approach to MPP
+///     (ElectricCurrent::new::<ampere>(4.8), ElectricPotential::new::<volt>(17.0)),  // Left of MPP: dI/dV > -I/V → INCREMENT
+///     (ElectricCurrent::new::<ampere>(5.0), ElectricPotential::new::<volt>(17.5)),  // Closer to MPP: continue INCREMENT  
+///     (ElectricCurrent::new::<ampere>(5.1), ElectricPotential::new::<volt>(17.8)),  // At or near MPP: dI/dV ≈ -I/V → minimal change
+///     (ElectricCurrent::new::<ampere>(5.0), ElectricPotential::new::<volt>(17.9)),  // Past MPP: dI/dV < -I/V → DECREMENT
 /// ];
 ///
 /// for (i_pv, v_pv) in measurements.iter() {
 ///     mppt.calculate(*i_pv, *v_pv);
 ///     let v_ref = mppt.get_mppt_v_out();
-///     println!("V_ref: {:.2}V", v_ref);
+///     println!("V_ref: {}", v_ref.into_format_args(volt, Abbreviation));
 /// }
 /// ```
 pub struct MPPT {
@@ -178,10 +187,13 @@ impl MPPT {
     ///
     /// ```rust
     /// use libpower::mppt::incremental_conductance::MPPT;
+    /// use uom::si::electric_current::ampere;
+    /// use uom::si::electric_potential::volt;
+    /// use uom::si::f32::{ElectricCurrent, ElectricPotential};
     ///
     /// let mppt = MPPT::new();
-    /// assert_eq!(mppt.get_mppt_v_out(), 0.0);
-    /// assert_eq!(mppt.get_pv_i(), 0.0);
+    /// assert_eq!(mppt.get_mppt_v_out(), ElectricPotential::new::<volt>(0.0));
+    /// assert_eq!(mppt.get_pv_i(), ElectricCurrent::new::<ampere>(0.0));
     /// ```
     pub fn new() -> MPPT {
         MPPT {
@@ -217,10 +229,13 @@ impl MPPT {
     ///
     /// ```rust
     /// use libpower::mppt::incremental_conductance::MPPT;
+    /// use uom::si::electric_current::ampere;
+    /// use uom::si::electric_potential::volt;
+    /// use uom::si::f32::{ElectricCurrent, ElectricPotential};
     ///
     /// let mut mppt = MPPT::new();
-    /// mppt.calculate(5.2, 18.0);
-    /// assert_eq!(mppt.get_pv_i(), 5.2);
+    /// mppt.calculate(ElectricCurrent::new::<ampere>(5.2), ElectricPotential::new::<volt>(18.0));
+    /// assert_eq!(mppt.get_pv_i(), ElectricCurrent::new::<ampere>(5.2));
     /// ```
     pub fn get_pv_i(&self) -> ElectricCurrent {
         self.pv_i
@@ -236,10 +251,13 @@ impl MPPT {
     ///
     /// ```rust
     /// use libpower::mppt::incremental_conductance::MPPT;
+    /// use uom::si::electric_current::ampere;
+    /// use uom::si::electric_potential::volt;
+    /// use uom::si::f32::{ElectricCurrent, ElectricPotential};
     ///
     /// let mut mppt = MPPT::new();
-    /// mppt.calculate(5.0, 18.5);
-    /// assert_eq!(mppt.get_pv_v(), 18.5);
+    /// mppt.calculate(ElectricCurrent::new::<ampere>(5.0), ElectricPotential::new::<volt>(18.5));
+    /// assert_eq!(mppt.get_pv_v(), ElectricPotential::new::<volt>(18.5));
     /// ```
     pub fn get_pv_v(&self) -> ElectricPotential {
         self.pv_v
@@ -276,6 +294,9 @@ impl MPPT {
     ///
     /// ```rust
     /// use libpower::mppt::incremental_conductance::MPPT;
+    /// use uom::si::electric_current::ampere;
+    /// use uom::si::electric_potential::volt;
+    /// use uom::si::f32::{ElectricCurrent, ElectricPotential};
     ///
     /// let mut mppt = MPPT::new();
     /// mppt.set_step_size(ElectricPotential::new::<volt>(0.1));
@@ -304,9 +325,12 @@ impl MPPT {
     ///
     /// ```rust
     /// use libpower::mppt::incremental_conductance::MPPT;
+    /// use uom::si::electric_current::ampere;
+    /// use uom::si::electric_potential::volt;
+    /// use uom::si::f32::{ElectricCurrent, ElectricPotential};
     ///
     /// let mut mppt = MPPT::new();
-    /// mppt.set_mppt_v_out_max(30.0);  // 30V maximum for safety
+    /// mppt.set_mppt_v_out_max(ElectricPotential::new::<volt>(30.0));  // 30V maximum for safety
     /// ```
     pub fn set_mppt_v_out_max(&mut self, mppt_v_out_max: ElectricPotential) {
         self.mppt_v_out_max = mppt_v_out_max;
@@ -325,9 +349,12 @@ impl MPPT {
     ///
     /// ```rust
     /// use libpower::mppt::incremental_conductance::MPPT;
+    /// use uom::si::electric_current::ampere;
+    /// use uom::si::electric_potential::volt;
+    /// use uom::si::f32::{ElectricCurrent, ElectricPotential};
     ///
     /// let mut mppt = MPPT::new();
-    /// mppt.set_mppt_v_out_min(12.0);  // 12V minimum for battery charging
+    /// mppt.set_mppt_v_out_min(ElectricPotential::new::<volt>(12.0));  // 12V minimum for battery charging
     /// ```
     pub fn set_mppt_v_out_min(&mut self, mppt_v_out_min: ElectricPotential) {
         self.mppt_v_out_min = mppt_v_out_min;
@@ -354,9 +381,12 @@ impl MPPT {
     ///
     /// ```rust
     /// use libpower::mppt::incremental_conductance::MPPT;
+    /// use uom::si::electric_current::ampere;
+    /// use uom::si::electric_potential::millivolt;
+    /// use uom::si::f32::{ElectricCurrent, ElectricPotential};
     ///
     /// let mut mppt = MPPT::new();
-    /// mppt.set_step_size(0.05);  // Small steps for high precision
+    /// mppt.set_step_size(ElectricPotential::new::<millivolt>(50.0));  // Small steps for high precision
     /// ```
     pub fn set_step_size(&mut self, step_size: ElectricPotential) {
         self.step_size = step_size;
@@ -398,15 +428,18 @@ impl MPPT {
     ///
     /// ```rust
     /// use libpower::mppt::incremental_conductance::MPPT;
+    /// use uom::si::electric_current::ampere;
+    /// use uom::si::electric_potential::volt;
+    /// use uom::si::f32::{ElectricCurrent, ElectricPotential};
     ///
     /// let mut mppt = MPPT::new();
-    /// mppt.set_step_size(0.05);
-    /// mppt.set_mppt_v_out_max(25.0);
-    /// mppt.set_mppt_v_out_min(10.0);
+    /// mppt.set_step_size(ElectricPotential::new::<volt>(0.05));
+    /// mppt.set_mppt_v_out_max(ElectricPotential::new::<volt>(25.0));
+    /// mppt.set_mppt_v_out_min(ElectricPotential::new::<volt>(10.0));
     ///
     /// // Call periodically with sensor measurements
-    /// mppt.calculate(5.0, 18.0);  // First call - just stores values
-    /// mppt.calculate(5.1, 18.1);  // Second call - starts tracking
+    /// mppt.calculate(ElectricCurrent::new::<ampere>(5.0), ElectricPotential::new::<volt>(18.0));  // First call - just stores values
+    /// mppt.calculate(ElectricCurrent::new::<ampere>(5.1), ElectricPotential::new::<volt>(18.1));  // Second call - starts tracking
     ///
     /// let v_ref = mppt.get_mppt_v_out();  // Use this for converter control
     /// ```
@@ -415,24 +448,31 @@ impl MPPT {
     ///
     /// ```rust
     /// use libpower::mppt::incremental_conductance::MPPT;
+    /// use uom::si::electric_current::ampere;
+    /// use uom::si::electric_potential::volt;
+    /// use uom::si::f32::{ElectricCurrent, ElectricPotential};
+    /// use uom::fmt::DisplayStyle::Abbreviation;
     ///
     /// let mut mppt = MPPT::new();
-    /// mppt.set_step_size(0.02);
-    /// mppt.set_mppt_v_out_max(20.0);
-    /// mppt.set_mppt_v_out_min(15.0);
+    /// mppt.set_step_size(ElectricPotential::new::<volt>(0.02));
+    /// mppt.set_mppt_v_out_max(ElectricPotential::new::<volt>(20.0));
+    /// mppt.set_mppt_v_out_min(ElectricPotential::new::<volt>(15.0));
     ///
     /// // Simulate tracking through different operating points
     /// let test_points = [
-    ///     (4.5, 16.5),  // Left of MPP: dI/dV > -I/V
-    ///     (4.8, 17.0),  // Approaching MPP
-    ///     (5.0, 17.5),  // Near MPP: dI/dV ≈ -I/V
-    ///     (4.9, 17.8),  // Past MPP: dI/dV < -I/V
+    ///     (ElectricCurrent::new::<ampere>(4.5), ElectricPotential::new::<volt>(16.5)),  // Left of MPP: dI/dV > -I/V
+    ///     (ElectricCurrent::new::<ampere>(4.8), ElectricPotential::new::<volt>(17.0)),  // Approaching MPP
+    ///     (ElectricCurrent::new::<ampere>(5.0), ElectricPotential::new::<volt>(17.5)),  // Near MPP: dI/dV ≈ -I/V
+    ///     (ElectricCurrent::new::<ampere>(4.9), ElectricPotential::new::<volt>(17.8)),  // Past MPP: dI/dV < -I/V
     /// ];
     ///
     /// for (current, voltage) in test_points.iter() {
     ///     mppt.calculate(*current, *voltage);
-    ///     println!("I: {:.1}A, V: {:.1}V, V_ref: {:.2}V",
-    ///              mppt.get_pv_i(), mppt.get_pv_v(), mppt.get_mppt_v_out());
+    ///     println!("I: {}, V: {}, V_ref: {}",
+    ///          mppt.get_pv_i().into_format_args(ampere, Abbreviation),
+    ///          mppt.get_pv_v().into_format_args(volt, Abbreviation),
+    ///          mppt.get_mppt_v_out().into_format_args(volt, Abbreviation)
+    ///     );
     /// }
     /// ```
     pub fn calculate(&mut self, pv_i: ElectricCurrent, pv_v: ElectricPotential) {
