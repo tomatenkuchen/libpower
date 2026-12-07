@@ -1,0 +1,54 @@
+//! # transformation functions without state
+//!
+//! instead of stateful transformation functions like described in the other
+//! modules we provide here a set of stateless transformation functions that
+//! can be used to transform data without maintaining any internal state.
+//! These functions are designed to be pure and deterministic, meaning
+//! that given the same input, they will always produce the same output
+//! without side effects.
+//!
+//! My personal opinion: things get clearer if we're not using invenvtor names
+//! as descriptors. I always need to look up if park or clarke transformation
+//! was the rotation one. Instaed we use names like abc2ab which should be self explanatory.
+//!
+//! Transformation functions should work on different Quantities like voltage and current.
+//! To still maintain type and quantity safety we use uom as generics.
+//!
+
+use micromath::F32Ext;
+
+const SQRT_3: f32 = 1.7320508075688772;
+
+/// symmetric clarke transformation from abc to alpha-beta
+pub fn abc2ab(a: f32, b: f32, c: f32) -> (f32, f32) {
+    let alpha: f32 = a;
+    let beta: f32 = a / SQRT_3 + 2. * b / SQRT_3;
+
+    (alpha, beta)
+}
+
+/// symmetric park transformation from alpha-beta to d-q
+pub fn ab2dq(alpha: f32, beta: f32, theta: f32) -> (f32, f32) {
+    let theta_cos = theta.cos();
+    let theta_sin = theta.sin();
+
+    let d: f32 = alpha * theta_cos + beta * theta_sin;
+    let q: f32 = -alpha * theta_sin + beta * theta_cos;
+    (d, q)
+}
+
+pub fn dq2ab(d: f32, q: f32, theta: f32) -> (f32, f32) {
+    let theta_cos = theta.cos();
+    let theta_sin = theta.sin();
+
+    let alpha: f32 = d * theta_cos - q * theta_sin;
+    let beta: f32 = d * theta_sin + q * theta_cos;
+    (alpha, beta)
+}
+
+pub fn ab2abc(alpha: f32, beta: f32) -> (f32, f32, f32) {
+    let a: f32 = alpha;
+    let b: f32 = -0.5 * alpha + SQRT_3 / 2. * beta;
+    let c: f32 = -0.5 * alpha - SQRT_3 / 2. * beta;
+    (a, b, c)
+}
