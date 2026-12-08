@@ -14,8 +14,13 @@
 //! Transformation functions should work on different Quantities like voltage and current.
 //! To still maintain type and quantity safety we use uom as generics.
 //!
+//!
+//!
+
+extern crate uom;
 
 use micromath::F32Ext;
+use uom::si::f32::{Angle, ElectricCurrent, ElectricPotential, Frequency, Time};
 
 const SQRT_3: f32 = 1.7320508075688772;
 
@@ -29,8 +34,7 @@ pub fn abc2ab(a: f32, b: f32, c: f32) -> (f32, f32) {
 
 /// symmetric park transformation from alpha-beta to d-q
 pub fn ab2dq(alpha: f32, beta: f32, theta: f32) -> (f32, f32) {
-    let theta_cos = theta.cos();
-    let theta_sin = theta.sin();
+    let (theta_sin, theta_cos) = <f32 as F32Ext>::sin_cos(theta);
 
     let d: f32 = alpha * theta_cos + beta * theta_sin;
     let q: f32 = -alpha * theta_sin + beta * theta_cos;
@@ -38,8 +42,7 @@ pub fn ab2dq(alpha: f32, beta: f32, theta: f32) -> (f32, f32) {
 }
 
 pub fn dq2ab(d: f32, q: f32, theta: f32) -> (f32, f32) {
-    let theta_cos = theta.cos();
-    let theta_sin = theta.sin();
+    let (theta_sin, theta_cos) = <f32 as F32Ext>::sin_cos(theta);
 
     let alpha: f32 = d * theta_cos - q * theta_sin;
     let beta: f32 = d * theta_sin + q * theta_cos;
