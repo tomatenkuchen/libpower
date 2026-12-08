@@ -2,6 +2,8 @@
 
 mod tests {
     use libpower::transform::transfn::*;
+    use uom::si::angle::radian;
+    use uom::si::f32::Angle;
     #[macro_use]
     use assert_float_eq::*;
 
@@ -71,29 +73,29 @@ mod tests {
 
     #[test]
     fn ab2dq_test_neutral() {
-        let (d, q) = ab2dq(1.0, 0.0, 0.0);
+        let (d, q) = ab2dq(1.0, 0.0, Angle::new::<radian>(0.0));
         assert_float_absolute_eq!(d, 1.0, 1e-3);
         assert_float_absolute_eq!(q, 0.0, 1e-3);
     }
 
     #[test]
     fn ab2dq_test_90deg() {
-        let (d, q) = ab2dq(1.0, 0.0, std::f32::consts::FRAC_PI_2);
+        let (d, q) = ab2dq(1.0, 0.0, Angle::new::<radian>(std::f32::consts::FRAC_PI_2));
         assert_float_absolute_eq!(d, 0.0, 1e-3);
         assert_float_absolute_eq!(q, -1.0, 1e-3);
     }
 
     #[test]
     fn ab2dq2ab_test() {
-        let (alpha, beta) = ab2dq(1.0, 0.0, 0.0);
-        let (alpha2, beta2) = dq2ab(alpha, beta, 0.0);
+        let (alpha, beta) = ab2dq(1.0, 0.0, Angle::new::<radian>(0.0));
+        let (alpha2, beta2) = dq2ab(alpha, beta, Angle::new::<radian>(0.0));
         assert_float_absolute_eq!(alpha, alpha2, 1e-3);
         assert_float_absolute_eq!(beta, beta2, 1e-3);
     }
 
     #[test]
     fn dq2ab_test() {
-        let (alpha, beta) = dq2ab(1.0, 0.0, 0.0);
+        let (alpha, beta) = dq2ab(1.0, 0.0, Angle::new::<radian>(0.0));
         assert_float_absolute_eq!(alpha, 1.0, 1e-3);
         assert_float_absolute_eq!(beta, 0.0, 1e-3);
     }

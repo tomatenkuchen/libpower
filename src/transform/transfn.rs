@@ -20,7 +20,7 @@
 extern crate uom;
 
 use micromath::F32Ext;
-use uom::si::f32::{Angle, ElectricCurrent, ElectricPotential, Frequency, Time};
+use uom::si::f32::Angle;
 
 const SQRT_3: f32 = 1.7320508075688772;
 
@@ -32,26 +32,26 @@ pub fn abc2ab(a: f32, b: f32, c: f32) -> (f32, f32) {
     (alpha, beta)
 }
 
+pub fn ab2abc(alpha: f32, beta: f32) -> (f32, f32, f32) {
+    let a: f32 = alpha;
+    let b: f32 = -0.5 * alpha + SQRT_3 / 2. * beta;
+    let c: f32 = -0.5 * alpha - SQRT_3 / 2. * beta;
+    (a, b, c)
+}
+
 /// symmetric park transformation from alpha-beta to d-q
-pub fn ab2dq(alpha: f32, beta: f32, theta: f32) -> (f32, f32) {
-    let (theta_sin, theta_cos) = <f32 as F32Ext>::sin_cos(theta);
+pub fn ab2dq(alpha: f32, beta: f32, theta: Angle) -> (f32, f32) {
+    let (theta_sin, theta_cos) = <f32 as F32Ext>::sin_cos(theta.get::<uom::si::angle::radian>());
 
     let d: f32 = alpha * theta_cos + beta * theta_sin;
     let q: f32 = -alpha * theta_sin + beta * theta_cos;
     (d, q)
 }
 
-pub fn dq2ab(d: f32, q: f32, theta: f32) -> (f32, f32) {
-    let (theta_sin, theta_cos) = <f32 as F32Ext>::sin_cos(theta);
+pub fn dq2ab(d: f32, q: f32, theta: Angle) -> (f32, f32) {
+    let (theta_sin, theta_cos) = <f32 as F32Ext>::sin_cos(theta.get::<uom::si::angle::radian>());
 
     let alpha: f32 = d * theta_cos - q * theta_sin;
     let beta: f32 = d * theta_sin + q * theta_cos;
     (alpha, beta)
-}
-
-pub fn ab2abc(alpha: f32, beta: f32) -> (f32, f32, f32) {
-    let a: f32 = alpha;
-    let b: f32 = -0.5 * alpha + SQRT_3 / 2. * beta;
-    let c: f32 = -0.5 * alpha - SQRT_3 / 2. * beta;
-    (a, b, c)
 }
