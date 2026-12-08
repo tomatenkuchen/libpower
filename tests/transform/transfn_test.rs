@@ -1,62 +1,100 @@
 #[cfg(test)]
+
 mod tests {
     use libpower::transform::transfn::*;
+    #[macro_use]
+    use assert_float_eq::*;
 
     #[test]
     fn abc2ab_test() {
-        assert_eq!(abc2ab(0.0, 0.87, -0.87), (0.0, 1.0));
-        assert_eq!(abc2ab(0.1, 0.81, -0.91), (0.1, 1.0));
-        assert_eq!(abc2ab(1.0, -0.44, -0.56), (1.0, 0.07));
-        assert_eq!(abc2ab(0.04, -0.89, 0.84), (0.04, -1.0));
-        assert_eq!(abc2ab(-1.0, 0.57, 0.42), (-1.0, 0.09));
-        assert_eq!(abc2ab(-0.08, 0.90, -0.82), (-0.08, 1.0));
+        let input = [
+            (0.0, 0.87, -0.87),
+            (0.1, 0.81, -0.91),
+            (1.0, -0.44, -0.56),
+            (0.04, -0.89, 0.84),
+            (-1.0, 0.57, 0.42),
+            (-0.08, 0.90, -0.82),
+        ];
+
+        let ans = [
+            (0.0, 1.0),
+            (0.1, 1.0),
+            (1.0, 0.07),
+            (0.04, -1.0),
+            (-1.0, 0.09),
+            (-0.08, 1.0),
+        ];
+
+        for ((a, b, c), (ans1, ans2)) in input.iter().zip(ans.iter()) {
+            let (res1, res2) = abc2ab(*a, *b, *c);
+            assert_float_absolute_eq!(res1, *ans1, 0.01 as f32);
+            assert_float_absolute_eq!(res2, *ans2, 0.01 as f32);
+        }
     }
 
     #[test]
     fn ab2abc_test() {
-        assert_eq!(ab2abc(0.0, 1.0), (0.0, 0.87, -0.87));
-        assert_eq!(ab2abc(0.1, 1.0), (0.1, 0.81, -0.91));
-        assert_eq!(ab2abc(1.0, 0.07), (1.0, -0.44, -0.56));
-        assert_eq!(ab2abc(0.04, -1.0), (0.04, -0.89, 0.84));
-        assert_eq!(ab2abc(-1.0, 0.09), (-1.0, 0.57, 0.42));
-        assert_eq!(ab2abc(-0.08, 1.0), (-0.08, 0.90, -0.82));
+        let input = [
+            (0.0, 1.0),
+            (0.1, 1.0),
+            (1.0, 0.07),
+            (0.04, -1.0),
+            (-1.0, 0.09),
+            (-0.08, 1.0),
+        ];
+
+        let ans = [
+            (0.0, 0.87, -0.87),
+            (0.1, 0.81, -0.91),
+            (1.0, -0.44, -0.56),
+            (0.04, -0.89, 0.84),
+            (-1.0, 0.57, 0.42),
+            (-0.08, 0.90, -0.82),
+        ];
+
+        for ((alpha, beta), (ans1, ans2, ans3)) in input.iter().zip(ans.iter()) {
+            let (res1, res2, res3) = ab2abc(*alpha, *beta);
+            assert_float_absolute_eq!(res1, *ans1, 0.01 as f32);
+            assert_float_absolute_eq!(res2, *ans2, 0.01 as f32);
+            assert_float_absolute_eq!(res3, *ans3, 0.01 as f32);
+        }
     }
 
     #[test]
     fn abc2ab2abc_test() {
         let (alpha, beta) = abc2ab(1.0, -0.44, -0.56);
         let (a, b, c) = ab2abc(alpha, beta);
-        assert!((a - 1.0).abs() < 1e-3);
-        assert!((b - (-0.44)).abs() < 1e-3);
-        assert!((c - (-0.56)).abs() < 1e-3);
+        assert_float_absolute_eq!(a, 1.0, 1e-3);
+        assert_float_absolute_eq!(b, -0.44, 1e-3);
+        assert_float_absolute_eq!(c, -0.56, 1e-3);
     }
 
     #[test]
     fn ab2dq_test_neutral() {
         let (d, q) = ab2dq(1.0, 0.0, 0.0);
-        assert!((d - 1.0).abs() < 1e-3);
-        assert!((q - 0.0).abs() < 1e-3);
+        assert_float_absolute_eq!(d, 1.0, 1e-3);
+        assert_float_absolute_eq!(q, 0.0, 1e-3);
     }
 
     #[test]
     fn ab2dq_test_90deg() {
         let (d, q) = ab2dq(1.0, 0.0, std::f32::consts::FRAC_PI_2);
-        assert!((d - 0.0).abs() < 1e-3);
-        assert!((q - (-1.0)).abs() < 1e-3);
+        assert_float_absolute_eq!(d, 0.0, 1e-3);
+        assert_float_absolute_eq!(q, -1.0, 1e-3);
     }
 
     #[test]
     fn ab2dq2ab_test() {
         let (alpha, beta) = ab2dq(1.0, 0.0, 0.0);
         let (alpha2, beta2) = dq2ab(alpha, beta, 0.0);
-        assert!((alpha - alpha2).abs() < 1e-3);
-        assert!((beta - beta2).abs() < 1e-3);
+        assert_float_absolute_eq!(alpha, alpha2, 1e-3);
+        assert_float_absolute_eq!(beta, beta2, 1e-3);
     }
 
     #[test]
     fn dq2ab_test() {
         let (alpha, beta) = dq2ab(1.0, 0.0, 0.0);
-        assert!((alpha - 1.0).abs() < 1e-3);
-        assert!((beta - 0.0).abs() < 1e-3);
+        assert_float_absolute_eq!(alpha, 1.0, 1e-3);
+        assert_float_absolute_eq!(beta, 0.0, 1e-3);
     }
 }
